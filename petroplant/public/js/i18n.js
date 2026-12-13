@@ -85,6 +85,8 @@ const DICT = {
   'err.too_many_attempts': ['محاولات كثيرة. انتظر 15 دقيقة ثم أعد المحاولة.', 'Too many attempts. Wait 15 minutes and try again.'],
   'err.sign_in_required': ['انتهت الجلسة. سجّل الدخول مجددًا.', 'Your session ended. Sign in again.'],
   'err.offer_required': ['اكتب قيمة العرض قبل تغيير الحالة إلى "عرض جاهز".', 'Enter the offer amount before setting the status to "Offer ready".'],
+  'err.weak_owner_password': ['كلمة مرور المالك يجب أن تكون 10 أحرف على الأقل.', 'The owner password needs at least 10 characters.'],
+  'err.owner_exists': ['حساب المالك موجود مسبقًا. سجّل الدخول به.', 'The owner account already exists. Sign in with it.'],
   'err.network': ['تعذّر الاتصال بالخادم. تحقّق من الشبكة وأعد المحاولة.', 'Could not reach the server. Check the connection and try again.'],
   'err.generic': ['لم يكتمل الطلب. أعد المحاولة.', 'The request did not go through. Try again.'],
 

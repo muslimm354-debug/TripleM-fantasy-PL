@@ -289,6 +289,8 @@ async function load() {
 async function boot() {
   const user = await initChrome();
   if (!user) {
+    const { needed } = await api('/api/setup').catch(() => ({ needed: false }));
+    if (needed) return setupOwner();
     main.innerHTML = `<section class="auth-card"><h1>${t('nav.admin')}</h1><p class="lede">${T('سجّل الدخول بحساب المالك.', 'Sign in with the owner account.')}</p><div id="authHost"></div></section>`;
     authForm(document.getElementById('authHost'), () => boot());
     return;
@@ -299,6 +301,26 @@ async function boot() {
   }
   await load();
 }
+// First run: the owner creates their own account here; no password lives in the code.
+function setupOwner() {
+  main.innerHTML = `<section class="auth-card">
+    <h1>${T('أنشئ حساب المالك', 'Create the owner account')}</h1>
+    <p class="lede">${T('هذه أول مرة تُشغَّل فيها المنصة. الحساب الذي تنشئه الآن هو الوحيد الذي يدخل لوحة المالك.', 'This is the first time the platform has run. The account you create now is the only one that can open the owner dashboard.')}</p>
+    <form class="form" id="setup">
+      <label><span>${t('auth.name')}</span><input name="name" autocomplete="name" required></label>
+      <label><span>${t('auth.email')}</span><input name="email" type="email" autocomplete="email" required dir="ltr"></label>
+      <label><span>${t('auth.password')}</span><input name="password" type="password" autocomplete="new-password" minlength="10" required placeholder="${T('10 أحرف على الأقل', 'At least 10 characters')}"></label>
+      <p class="form-error" role="alert"></p>
+      <button class="btn btn-ink">${T('أنشئ الحساب وادخل', 'Create account and open dashboard')}</button>
+    </form></section>`;
+  document.getElementById('setup').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    try { await api('/api/setup', { method: 'POST', body: Object.fromEntries(new FormData(f)) }); boot(); }
+    catch (ex) { f.querySelector('.form-error').textContent = ex.message; }
+  };
+}
+
 onLang(() => { if (data) { render(); } else boot(); });
 applyStatic();
 boot();

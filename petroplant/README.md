@@ -4,7 +4,17 @@
 
 ![المصنع](docs/plant.jpg)
 
-## التشغيل
+## التشغيل بنقرة واحدة (بدون تثبيت أي شيء)
+
+[![افتح في GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/muslimm354-debug/TripleM-fantasy-PL?ref=claude%2Fbrave-newton-rqvcbf&devcontainer_path=.devcontainer%2Fpetroplant%2Fdevcontainer.json)
+
+1. اضغط الزر أعلاه وأنت مسجّل الدخول في GitHub، ثم اضغط **Create codespace**.
+2. انتظر دقيقتين إلى ثلاث حتى يكتمل التجهيز، فتُفتح المنصة تلقائيًا في تبويب جديد. إن لم تُفتح، افتح لسان **PORTS** أسفل الشاشة واضغط أيقونة الكرة الأرضية بجانب المنفذ 3000.
+3. اضغط «لوحة المالك» أو افتح `/admin`. في المرة الأولى تظهر صفحة لإنشاء حساب المالك ببريدك وكلمة مرور تختارها (10 أحرف على الأقل). هذا الحساب وحده يدخل لوحة المالك.
+
+الرابط خاص بك: لا يفتحه غيرك إلا إن شاركت المنفذ. لإيقاف الاستهلاك أغلق التبويب، أو أوقف الـ Codespace من github.com/codespaces.
+
+## التشغيل على جهازك
 
 يتطلب Node.js 22.5 أو أحدث (قاعدة البيانات SQLite مدمجة في Node، فلا حاجة لتثبيت خادم قاعدة بيانات).
 
@@ -15,7 +25,7 @@ ADMIN_EMAIL=you@company.com ADMIN_PASSWORD='كلمة-مرور-قوية' npm star
 # افتح http://localhost:3000
 ```
 
-- عند أول تشغيل يُنشأ حساب المالك من `ADMIN_EMAIL` و`ADMIN_PASSWORD`. إن لم تحدّدهما تُطبع كلمة مرور عشوائية في الطرفية مرة واحدة.
+- عند أول تشغيل يُنشأ حساب المالك من `ADMIN_EMAIL` و`ADMIN_PASSWORD`. إن لم تحدّدهما تُطبع كلمة مرور عشوائية في الطرفية مرة واحدة. أو شغّل بـ `OWNER_SETUP=1` لتنشئ حساب المالك من صفحة `/admin` (فقط في بيئة خاصة لا يصلها غيرك).
 - البيانات تُحفظ في `petroplant/data/atlas.db` (أو المجلد المحدد في `DATA_DIR`). المجلد مستثنى من git.
 - `PORT` لتغيير المنفذ، و`NODE_ENV=production` لتفعيل ملفات تعريف الارتباط الآمنة (HTTPS).
 

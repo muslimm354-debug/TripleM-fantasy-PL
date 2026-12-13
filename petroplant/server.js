@@ -76,14 +76,21 @@ function readCookie(req, name) {
   return null;
 }
 
-// Seed the owner account on first run. Credentials come from the environment,
-// or a one-time random password is printed to the console.
-if (!db.prepare("SELECT 1 FROM users WHERE role = 'admin'").get()) {
+// Owner account on first run, three ways:
+//  1. ADMIN_EMAIL + ADMIN_PASSWORD in the environment seed it (production);
+//  2. OWNER_SETUP=1 leaves it unclaimed until the owner creates it at /admin
+//     (private environments such as a Codespace, where only the owner can reach the site);
+//  3. otherwise a one-time random password is printed to the console.
+const hasOwner = () => !!db.prepare("SELECT 1 FROM users WHERE role = 'admin'").get();
+const OWNER_SETUP = process.env.OWNER_SETUP === '1';
+if (!hasOwner() && (process.env.ADMIN_PASSWORD || !OWNER_SETUP)) {
   const email = (process.env.ADMIN_EMAIL || 'owner@process-atlas.local').toLowerCase();
   const pw = process.env.ADMIN_PASSWORD || randomBytes(9).toString('base64url');
   db.prepare("INSERT INTO users (email, name, company, pass, role) VALUES (?, ?, ?, ?, 'admin')")
     .run(email, 'المالك', 'Process Atlas', hashPass(pw));
   console.log(`\n  Owner account created\n  email:    ${email}\n  password: ${process.env.ADMIN_PASSWORD ? '(from ADMIN_PASSWORD)' : pw}\n  Change it after the first sign-in.\n`);
+} else if (!hasOwner()) {
+  console.log('\n  No owner account yet: open /admin in the browser to create it.\n');
 }
 
 // ------------------------------------------------------------------ app
@@ -176,6 +183,21 @@ app.post('/api/auth/logout', (req, res) => {
 });
 
 app.get('/api/me', (req, res) => res.json({ user: req.user || null }));
+
+// First-run owner setup (only with OWNER_SETUP=1, and only while no owner exists).
+app.get('/api/setup', (req, res) => res.json({ needed: OWNER_SETUP && !hasOwner() }));
+app.post('/api/setup', (req, res) => {
+  if (!OWNER_SETUP || hasOwner()) return res.status(409).json({ error: 'owner_exists' });
+  const email = clean(req.body.email, 160).toLowerCase();
+  const name = clean(req.body.name, 120), pw = String(req.body.password || '');
+  if (!EMAIL.test(email)) return res.status(400).json({ error: 'invalid_email' });
+  if (name.length < 2) return res.status(400).json({ error: 'name_required' });
+  if (pw.length < 10) return res.status(400).json({ error: 'weak_owner_password' });
+  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) return res.status(409).json({ error: 'email_taken' });
+  const r = db.prepare("INSERT INTO users (email, name, company, pass, role) VALUES (?, ?, 'Process Atlas', ?, 'admin')").run(email, name, hashPass(pw));
+  startSession(res, r.lastInsertRowid);
+  res.json({ ok: true });
+});
 
 app.patch('/api/me', needUser, (req, res) => {
   const b = req.body;

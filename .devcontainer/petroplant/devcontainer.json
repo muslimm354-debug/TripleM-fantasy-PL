@@ -1,0 +1,24 @@
+{
+  "name": "Process Atlas (أطلس المعالجة)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "cd petroplant && npm install",
+  "postAttachCommand": {
+    "server": "cd petroplant && OWNER_SETUP=1 npm start"
+  },
+  "forwardPorts": [
+    3000
+  ],
+  "portsAttributes": {
+    "3000": {
+      "label": "Process Atlas",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": [
+        "petroplant/README.md"
+      ]
+    }
+  }
+}
