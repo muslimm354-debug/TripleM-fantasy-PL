@@ -295,6 +295,7 @@ async function boot() {
     authForm(document.getElementById('authHost'), () => boot());
     return;
   }
+  if (user.role !== 'admin' && (await api('/api/setup').catch(() => ({}))).needed) return setupOwner(user);
   if (user.role !== 'admin') {
     main.innerHTML = `<div class="denied"><h1>${T('هذه الصفحة للمالك فقط', 'This page is for the owner only')}</h1><p class="lede">${T('حسابك حساب عميل. تابِع طلباتك من صفحة حسابي.', 'Your account is a customer account. Track your requests in My account.')}</p><a class="btn btn-ink" href="/account">${t('nav.account')}</a></div>`;
     return;
@@ -302,21 +303,22 @@ async function boot() {
   await load();
 }
 // First run: the owner creates their own account here; no password lives in the code.
-function setupOwner() {
+function setupOwner(current) {
   main.innerHTML = `<section class="auth-card">
     <h1>${T('أنشئ حساب المالك', 'Create the owner account')}</h1>
     <p class="lede">${T('هذه أول مرة تُشغَّل فيها المنصة. الحساب الذي تنشئه الآن هو الوحيد الذي يدخل لوحة المالك.', 'This is the first time the platform has run. The account you create now is the only one that can open the owner dashboard.')}</p>
+    ${current ? `<p class="lede" style="margin-top:10px">${T('أنت داخل بحساب عميل. لتجعله حساب المالك اكتب بريده وكلمة مروره نفسها، أو اكتب بريدًا جديدًا لحساب مالك منفصل.', 'You are signed in with a customer account. To make it the owner account, enter its email and password; or enter a new email for a separate owner account.')}</p>` : ''}
     <form class="form" id="setup">
-      <label><span>${t('auth.name')}</span><input name="name" autocomplete="name" required></label>
-      <label><span>${t('auth.email')}</span><input name="email" type="email" autocomplete="email" required dir="ltr"></label>
-      <label><span>${t('auth.password')}</span><input name="password" type="password" autocomplete="new-password" minlength="10" required placeholder="${T('10 أحرف على الأقل', 'At least 10 characters')}"></label>
+      <label><span>${t('auth.name')}</span><input name="name" autocomplete="name" required value="${esc(current?.name || '')}"></label>
+      <label><span>${t('auth.email')}</span><input name="email" type="email" autocomplete="email" required dir="ltr" value="${esc(current?.email || '')}"></label>
+      <label><span>${t('auth.password')}</span><input name="password" type="password" autocomplete="new-password" minlength="${current ? 8 : 10}" required placeholder="${T('10 أحرف على الأقل', 'At least 10 characters')}"></label>
       <p class="form-error" role="alert"></p>
       <button class="btn btn-ink">${T('أنشئ الحساب وادخل', 'Create account and open dashboard')}</button>
     </form></section>`;
   document.getElementById('setup').onsubmit = async (e) => {
     e.preventDefault();
     const f = e.target;
-    try { await api('/api/setup', { method: 'POST', body: Object.fromEntries(new FormData(f)) }); boot(); }
+    try { await api('/api/setup', { method: 'POST', body: Object.fromEntries(new FormData(f)) }); location.reload(); }
     catch (ex) { f.querySelector('.form-error').textContent = ex.message; }
   };
 }

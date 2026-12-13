@@ -192,8 +192,16 @@ app.post('/api/setup', (req, res) => {
   const name = clean(req.body.name, 120), pw = String(req.body.password || '');
   if (!EMAIL.test(email)) return res.status(400).json({ error: 'invalid_email' });
   if (name.length < 2) return res.status(400).json({ error: 'name_required' });
+  // If the owner already signed up as a customer with this email, promote that
+  // account once they prove the password; otherwise create a new one.
+  const existing = db.prepare('SELECT id, pass FROM users WHERE email = ?').get(email);
+  if (existing) {
+    if (!checkPass(pw, existing.pass)) return res.status(401).json({ error: 'setup_wrong_password' });
+    db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(existing.id);
+    startSession(res, existing.id);
+    return res.json({ ok: true, promoted: true });
+  }
   if (pw.length < 10) return res.status(400).json({ error: 'weak_owner_password' });
-  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) return res.status(409).json({ error: 'email_taken' });
   const r = db.prepare("INSERT INTO users (email, name, company, pass, role) VALUES (?, ?, 'Process Atlas', ?, 'admin')").run(email, name, hashPass(pw));
   startSession(res, r.lastInsertRowid);
   res.json({ ok: true });

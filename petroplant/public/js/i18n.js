@@ -87,6 +87,8 @@ const DICT = {
   'err.offer_required': ['اكتب قيمة العرض قبل تغيير الحالة إلى "عرض جاهز".', 'Enter the offer amount before setting the status to "Offer ready".'],
   'err.weak_owner_password': ['كلمة مرور المالك يجب أن تكون 10 أحرف على الأقل.', 'The owner password needs at least 10 characters.'],
   'err.owner_exists': ['حساب المالك موجود مسبقًا. سجّل الدخول به.', 'The owner account already exists. Sign in with it.'],
+  'err.setup_wrong_password': ['هذا البريد مسجّل كحساب عميل وكلمة المرور لا تطابقه. اكتب كلمة مرور ذلك الحساب لتحويله إلى حساب المالك.', 'That email already has a customer account and the password does not match. Enter that account\'s password to make it the owner account.'],
+  'nav.setupOwner': ['إعداد حساب المالك', 'Set up owner account'],
   'err.network': ['تعذّر الاتصال بالخادم. تحقّق من الشبكة وأعد المحاولة.', 'Could not reach the server. Check the connection and try again.'],
   'err.generic': ['لم يكتمل الطلب. أعد المحاولة.', 'The request did not go through. Try again.'],
 

@@ -39,9 +39,14 @@ export async function initChrome() {
   applyStatic();
   document.getElementById('langBtn')?.addEventListener('click', () => setLang(lang === 'ar' ? 'en' : 'ar'));
   const { user } = await api('/api/me').catch(() => ({ user: null }));
+  if (user?.role !== 'admin') {
+    const { needed } = await api('/api/setup').catch(() => ({ needed: false }));
+    setupNeeded = needed;
+  }
   renderChrome(user);
   return user;
 }
+let setupNeeded = false;
 export function renderChrome(user) {
   const acct = document.getElementById('acctLink');
   const admin = document.getElementById('adminLink');
@@ -49,7 +54,14 @@ export function renderChrome(user) {
     acct.dataset.i18n = user ? 'nav.account' : 'nav.signin';
     acct.textContent = t(acct.dataset.i18n);
   }
-  if (admin) admin.hidden = user?.role !== 'admin';
+  if (admin) {
+    // Until an owner exists, the link stays visible and leads to the setup form.
+    const setup = setupNeeded && user?.role !== 'admin';
+    admin.hidden = user?.role !== 'admin' && !setup;
+    admin.dataset.i18n = setup ? 'nav.setupOwner' : 'nav.admin';
+    admin.textContent = t(admin.dataset.i18n);
+    admin.classList.toggle('nav-setup', setup);
+  }
 }
 
 // Sign-in / create-account form used by the quote dialog and the account page.
