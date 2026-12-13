@@ -293,6 +293,7 @@ app.put('/api/admin/pricing', needAdmin, (req, res) => {
 // ------------------------------------------------------------------ static
 const vendor = (p) => path.join(ROOT, 'node_modules', p);
 app.use('/vendor/three', express.static(vendor('three'), { maxAge: '7d' }));
+app.use('/vendor/lenis', express.static(path.join(vendor('lenis'), 'dist'), { maxAge: '7d' }));
 app.use('/vendor/fonts/changa', express.static(vendor('@fontsource/changa'), { maxAge: '30d' }));
 app.use('/vendor/fonts/plex', express.static(vendor('@fontsource/ibm-plex-sans-arabic'), { maxAge: '30d' }));
 app.use('/shared', express.static(path.join(ROOT, 'shared')));

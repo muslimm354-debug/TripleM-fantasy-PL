@@ -52,7 +52,7 @@ function signedIn() {
     <div class="acct">
       <section>
         <h1>${t('acc.requests')}</h1>
-        <div class="q-list">${quotes.length ? quotes.map(card).join('') : `<div class="empty"><p>${t('acc.empty')}</p><a class="btn btn-ink" href="/">${t('acc.toPlant')}</a></div>`}</div>
+        <div class="q-list">${quotes.length ? quotes.map(card).join('') : `<div class="empty"><p>${t('acc.empty')}</p><a class="btn btn-ink" href="/plant">${t('acc.toPlant')}</a></div>`}</div>
       </section>
       <aside class="side">
         <section class="panel">

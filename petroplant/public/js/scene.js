@@ -21,9 +21,10 @@ const HAZE = 0xdce1e3;
 const ACCENT = new THREE.Color(0xf2b705);
 
 export class Plant {
-  constructor(container, { reducedMotion = false } = {}) {
+  constructor(container, { reducedMotion = false, shadowSize = 4096 } = {}) {
     this.container = container;
     this.reducedMotion = reducedMotion;
+    this.shadowSize = shadowSize;
     this.units = {};
     this.listeners = {};
     this.selected = null;
@@ -86,7 +87,7 @@ export class Plant {
     const sun = (this.sun = new THREE.DirectionalLight(0xfff1de, 2.4));
     sun.position.set(-120, 160, 90);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096);
+    sun.shadow.mapSize.set(this.shadowSize, this.shadowSize);
     const c = sun.shadow.camera;
     c.left = -150; c.right = 150; c.top = 120; c.bottom = -120; c.near = 10; c.far = 500;
     sun.shadow.bias = -0.0004;
@@ -161,7 +162,7 @@ export class Plant {
     pipeMats.fire = new THREE.MeshStandardMaterial({ color: SERVICES.fire, metalness: 0.3, roughness: 0.55 });
     pipe([[x0 - 2, 9.1, -1.5], [x1 + 2, 9.1, -1.5]], 0.25, pipeMats.fire, rack);
     rack.add(box(x1 - x0 + 4, 0.12, 1.4, m.dark, (x0 + x1) / 2, 8.95, 1.6));    // cable tray
-    add(rack);
+    this.rack = add(rack);
 
     // Drops from the rack to each unit.
     const runs = [
@@ -174,7 +175,8 @@ export class Plant {
       ['gas', 0.26, [[12, 6.6, 1.9], [12, 6.6, -6], [10.2, 6.6, -6], [10.2, 3.2, -6], [10.2, 3.2, -14]]],
       ['hydrocarbon', 0.2, [[-60, 6.4, -2.2], [-66, 6.4, -2.2], [-66, 1, -2.2], [-66, 1, 14], [-82, 1, 14]]]
     ];
-    for (const [svc, r, pts] of runs) add(pipe(pts, r, pipeMats[svc]));
+    this.runs = runs.map(([svc, r, pts]) => add(pipe(pts, r, pipeMats[svc])));
+    this.pipeMats = pipeMats;
 
     // Tank bund wall around the tank farm.
     const T = LAYOUT.tank;

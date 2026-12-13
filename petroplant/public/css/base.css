@@ -138,6 +138,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 720px) {
   .topbar { gap: 12px; padding: 0 12px; }
   .brand span { display: none; }
+  .nav a { padding: 6px 8px; }
+  .tools { gap: 4px; }
+  .topbar .btn { height: 34px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
   .pair { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

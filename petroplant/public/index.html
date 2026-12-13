@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>أطلس المعالجة | Process Atlas</title>
-<meta name="description" content="مصنع نفطي ثلاثي الأبعاد: تجوّل فيه، فكّك المعدات، عدّل مواصفاتها واطلب عرض سعر.">
+<meta name="description" content="تابع برج تقطير من ورشة التصنيع إلى قاعدته في المصنع، ثم صمّم معدّتك واطلب عرض سعر.">
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/base.css">
-<link rel="stylesheet" href="/css/plant.css">
-<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+<link rel="stylesheet" href="/css/story.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/","lenis":"/vendor/lenis/lenis.mjs"}}</script>
 </head>
-<body class="page-plant">
+<body class="page-story">
 <header class="topbar">
   <a class="brand" href="/"><img src="/img/mark.svg" alt="" width="28" height="28"><span data-i18n="brand">أطلس المعالجة</span></a>
   <nav class="nav">
-    <a href="/" aria-current="page" data-i18n="nav.plant">المصنع</a>
+    <a href="/" aria-current="page" data-i18n="nav.story">الرحلة</a>
+    <a href="/plant" data-i18n="nav.plant">المصنع</a>
     <a href="/admin" id="adminLink" hidden data-i18n="nav.admin">لوحة المالك</a>
   </nav>
   <div class="tools">
@@ -24,47 +25,67 @@
   </div>
 </header>
 
-<main class="plant" id="plant">
-  <section class="hero" id="hero">
-    <h1 data-i18n="hero.title"></h1>
-    <p data-i18n="hero.body"></p>
-    <div class="hero-actions">
-      <button class="btn btn-ink" id="heroTour" type="button" data-i18n="hero.tour"></button>
-      <button class="btn btn-line" id="heroExplore" type="button" data-i18n="hero.explore"></button>
+<main>
+  <section class="story" id="story">
+    <div class="stage">
+      <div class="viewport" id="viewport"></div>
+      <div class="shade" aria-hidden="true"></div>
+
+      <p class="marquee" id="marquee" aria-hidden="true"><span data-i18n="story.units"></span></p>
+
+      <div class="copy">
+        <article class="chap chap-hero" data-ch="night">
+          <h1 class="fill" data-i18n="story.hero.title"></h1>
+          <p data-i18n="story.hero.body"></p>
+          <p class="cue" data-i18n="story.scroll"></p>
+        </article>
+        <article class="chap" data-ch="build">
+          <h2 id="buildTitle"></h2>
+          <p id="buildBody"></p>
+        </article>
+        <article class="chap" data-ch="haul">
+          <h2 id="haulTitle"></h2>
+          <p data-i18n="story.haul.body"></p>
+        </article>
+        <article class="chap" data-ch="lift">
+          <h2 data-i18n="story.lift.title"></h2>
+          <p data-i18n="story.lift.body"></p>
+          <dl class="hud" id="hud">
+            <div><dt data-i18n="story.hud.angle"></dt><dd><b data-k="angle">0</b><span>°</span></dd><i><s data-bar="angle"></s></i></div>
+            <div><dt data-i18n="story.hud.main"></dt><dd><b data-k="main">0</b><span>t</span></dd><i><s data-bar="main"></s></i></div>
+            <div><dt data-i18n="story.hud.tail"></dt><dd><b data-k="tail">0</b><span>t</span></dd><i><s data-bar="tail"></s></i></div>
+          </dl>
+        </article>
+        <article class="chap" data-ch="hook">
+          <h2 data-i18n="story.hook.title"></h2>
+          <p data-i18n="story.hook.body"></p>
+          <ul class="services" id="services"></ul>
+        </article>
+        <article class="chap chap-start" data-ch="start">
+          <h2 data-i18n="story.start.title"></h2>
+          <p data-i18n="story.start.body"></p>
+          <a class="btn btn-accent" href="/plant" data-i18n="story.enter"></a>
+        </article>
+      </div>
+
+      <div class="band" id="band"><ul id="unitCards"></ul></div>
+
+      <nav class="rail" id="rail" aria-label="Chapters"><i class="rail-fill" id="railFill"></i><ol id="railList"></ol></nav>
+      <a class="skip" href="/plant" data-i18n="story.skip"></a>
     </div>
   </section>
 
-  <aside class="index" id="index" aria-labelledby="indexTitle">
-    <h2 id="indexTitle" data-i18n="index.title"></h2>
-    <ul id="unitList"></ul>
-    <details class="legend">
-      <summary data-i18n="legend.title"></summary>
-      <ul id="legendList"></ul>
-    </details>
-  </aside>
-
-  <section class="inspector" id="inspector" hidden aria-live="polite"></section>
-
-  <div class="modebar" role="radiogroup">
-    <button type="button" role="radio" data-mode="orbit" aria-checked="true" data-i18n="mode.orbit"></button>
-    <button type="button" role="radio" data-mode="walk" aria-checked="false" data-i18n="mode.walk"></button>
-    <button type="button" role="radio" data-mode="tour" aria-checked="false" data-i18n="mode.tour"></button>
-  </div>
-
-  <div class="walkhint" id="walkHint" hidden>
-    <p class="walk-look" data-i18n="walk.look"></p>
-    <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span data-i18n="walk.move"></span></p>
-    <p><kbd>Shift</kbd> <span data-i18n="walk.run"></span></p>
-    <p data-i18n="walk.open"></p>
-    <p><kbd>Esc</kbd> <span data-i18n="walk.exit"></span></p>
-  </div>
-  <div class="crosshair" id="crosshair" hidden></div>
+  <footer class="foot">
+    <div>
+      <a class="brand" href="/"><img src="/img/mark.svg" alt="" width="24" height="24"><span data-i18n="brand"></span></a>
+      <p data-i18n="story.foot"></p>
+    </div>
+    <nav>
+      <a href="/plant" data-i18n="nav.plant"></a>
+      <a href="/account" data-i18n="nav.account"></a>
+    </nav>
+  </footer>
 </main>
-
-<dialog class="dialog" id="quoteDialog" aria-labelledby="qTitle">
-  <div class="dialog-body" id="quoteBody"></div>
-</dialog>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="/js/app.js"></script>
+<script type="module" src="/js/home.js"></script>
 </body>
 </html>

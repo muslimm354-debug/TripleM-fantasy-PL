@@ -33,7 +33,8 @@ ADMIN_EMAIL=you@company.com ADMIN_PASSWORD='كلمة-مرور-قوية' npm star
 
 | الصفحة | ما فيها |
 |---|---|
-| `/` المصنع | تجوّل (مدار، مشي بمنظور الشخص الأول، جولة آلية)، اختر معدة، فكّكها، مقطع عرضي، عدّل المواصفات، ورقة بيانات حيّة، ملاحظات هندسية، سعر تقديري، طلب عرض سعر |
+| `/` الرحلة | قصة بالتمرير: برج التقطير C-101 يُغلق في ورشة التصنيع، ويُنقل على مقطورة ذاتية الحركة، ويُرفع برافعتين حتى يقف على قاعدته، ثم تمتد الأنابيب ويبدأ التشغيل مع الفجر. الأرقام (الصواني، السماكة، الوزن، أحمال الرافعتين) محسوبة من مواصفات البرج |
+| `/plant` المصنع | تجوّل (مدار، مشي بمنظور الشخص الأول، جولة آلية)، اختر معدة، فكّكها، مقطع عرضي، عدّل المواصفات، ورقة بيانات حيّة، ملاحظات هندسية، سعر تقديري، طلب عرض سعر |
 | `/account` حسابي | تسجيل الدخول وإنشاء حساب، الطلبات ومراحلها، قبول العرض أو رفضه، رسالة الفريق، البيانات وكلمة المرور |
 | `/admin` لوحة المالك | مؤشرات وقيمة الطلبات المفتوحة ورسوم بيانية، إدارة الطلبات والرد بعرض نهائي ورسالة، العملاء، أسعار المواد وهامش الربح ومؤشر السوق مع معاينة فورية |
 
@@ -60,7 +61,8 @@ petroplant/
   server.js          خادم Express: الحسابات، الجلسات، الطلبات، واجهة المالك
   shared/calc.js     النواة الهندسية والتسعير، مشتركة بين المتصفح والخادم
   public/
-    index.html, js/app.js, js/scene.js   المصنع ثلاثي الأبعاد (three.js)
+    index.html, js/home.js, js/story.js  صفحة الرحلة: تمرير ناعم (Lenis) يحرّك المشهد
+    plant.html, js/app.js, js/scene.js   المصنع ثلاثي الأبعاد (three.js)
     js/equipment/*.js                    نموذج بارامتري لكل معدة
     account.html, admin.html             صفحتا العميل والمالك
     js/i18n.js                           العربية والإنجليزية
@@ -77,7 +79,7 @@ petroplant/
 
 ## English summary
 
-Process Atlas is a 3D engineering platform for oil and chemical plants. Visitors walk a plant, open any of seven units, take them apart, change the specification and watch thickness, weight, power and price recalculate (ASME VIII, API 650, pump and compressor equations), then request a quote from their account. The owner dashboard handles requests and offers, lists customers, and sets material rates, margin and a market index with a live preview.
+Process Atlas is a 3D engineering platform for oil and chemical plants. The home page is a scroll-driven story: column C-101 is closed up in the fabrication shed, hauled across site on an SPMT, tandem-lifted onto its foundation and hooked up as the plant starts at dawn. From `/plant`, visitors walk a plant, open any of seven units, take them apart, change the specification and watch thickness, weight, power and price recalculate (ASME VIII, API 650, pump and compressor equations), then request a quote from their account. The owner dashboard handles requests and offers, lists customers, and sets material rates, margin and a market index with a live preview.
 
 Run it with `npm install && ADMIN_EMAIL=… ADMIN_PASSWORD=… npm start` (Node 22.5+, no external database).
 
@@ -85,3 +87,4 @@ Run it with `npm install && ADMIN_EMAIL=… ADMIN_PASSWORD=… npm start` (Node 
 |---|---|
 | ![Compressor taken apart](docs/compressor-apart.jpg) | ![Separator taken apart](docs/separator-apart.jpg) |
 | ![Owner dashboard](docs/owner-dashboard.jpg) | ![Customer account](docs/account.jpg) |
+| ![The journey: tandem lift](docs/journey-lift.jpg) | |

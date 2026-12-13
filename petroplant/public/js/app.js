@@ -357,3 +357,7 @@ api('/api/pricing').then((p) => {
   renderIndex();
   if (current) renderResults();
 }).catch(() => {});
+
+// Deep link from the journey page: /plant?unit=column opens that unit.
+const wanted = new URLSearchParams(location.search).get('unit');
+if (TYPES.includes(wanted)) setTimeout(() => open(wanted), reduced ? 0 : 900);
