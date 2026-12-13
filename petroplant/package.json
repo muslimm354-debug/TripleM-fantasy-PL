@@ -1,0 +1,20 @@
+{
+  "name": "process-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "منصة هندسية ثلاثية الأبعاد للصناعات النفطية والكيميائية: تجوّل في المصنع، فكّك المعدات، عدّل المواصفات واطلب عرض سعر.",
+  "scripts": {
+    "start": "node --no-warnings=ExperimentalWarning server.js",
+    "dev": "node --no-warnings=ExperimentalWarning --watch server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "@fontsource/changa": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "express": "^5.3.0",
+    "three": "^0.187.0"
+  }
+}
