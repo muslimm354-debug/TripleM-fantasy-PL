@@ -17,7 +17,8 @@ credit and licence yourself from the archive's record page (Library of Congress,
 
 Search tips: Commons search matches file names and descriptions, so search the archive's words
 ("first flight", "Kitty Hawk 1903"), then open the category of a good hit to see its siblings.
-Large originals are fetched as 3200 px renders, which is more than a print on screen ever needs.
+Large originals are fetched as 1280 px renders (a standard Wikimedia thumbnail width; other widths
+are refused with HTTP 429), which is enough for a print on screen.
 """
 import argparse
 import html
@@ -62,7 +63,7 @@ def info(page):
             "desc": g("ImageDescription")[:160]}
 
 
-IIPROP = dict(prop="imageinfo", iiprop="url|size|mime|extmetadata", iiurlwidth=3200)
+IIPROP = dict(prop="imageinfo", iiprop="url|size|mime|extmetadata", iiurlwidth=1280)
 
 
 def show(pages):
@@ -90,8 +91,10 @@ def download(url, dst):
             with urllib.request.urlopen(req, timeout=120) as r:
                 dst.write_bytes(r.read()); return
         except urllib.error.HTTPError as e:
-            if e.code in (429, 503) and attempt < 3:
-                time.sleep(5 * (attempt + 1)); continue
+            wait = e.headers.get("Retry-After") if e.headers else None
+            wait = int(wait) if wait and wait.isdigit() else 15 * (attempt + 1)
+            if e.code in (429, 503) and attempt < 3 and wait <= 60:
+                time.sleep(wait); continue
             raise
 
 
@@ -113,17 +116,29 @@ def cmd_get(a):
             ok = bool(FREE.search(d["license"] or ""))
             if not ok and not a.allow_nonfree:
                 print(f"{p['id']}: REFUSED, licence {d['license']!r} is not free ({d['source']})"); refused += 1; continue
-            url = d["thumb"] if d["thumb"] and (d["w"] or 0) > 3200 and "svg" not in (d["mime"] or "") else d["url"]
+            # Commons serves resized copies only at standard widths, from its thumbnail host; originals come
+            # from upload.wikimedia.org, which rate-limits shared cloud addresses. Prefer a standard thumbnail.
+            if (d["w"] or 0) <= 1280 and "svg" not in (d["mime"] or ""):
+                tw = next((x for x in (960, 500) if x < (d["w"] or 0)), None)
+                if tw:
+                    pg = (api(action="query", titles=title, prop="imageinfo", iiprop="url", iiurlwidth=tw).get("query") or {}).get("pages", [])
+                    d["thumb"] = ((pg[0].get("imageinfo") or [{}])[0].get("thumburl")) if pg else None
+            url = d["thumb"] if d["thumb"] and "svg" not in (d["mime"] or "") else d["url"]
             if "svg" in (d["mime"] or ""):
                 url = d["thumb"]
             ext = pathlib.Path(urllib.parse.urlparse(url).path).suffix.lower() or ".jpg"
             fname = p["file"] if have and not a.force else f"{p['id']}_{re.sub(r'[^A-Za-z0-9]+', '_', title[5:].rsplit('.', 1)[0])[:48]}{ext}"
             if not have or a.force:
-                download(url, dst_dir / fname)   # an existing file only gets its credit and licence filled in
+                try:
+                    download(url, dst_dir / fname)   # an existing file only gets its credit and licence filled in
+                except urllib.error.HTTPError as e:
+                    print(f"{p['id']}: SKIPPED, HTTP {e.code} from {urllib.parse.urlparse(url).netloc}; run get again later")
+                    refused += 1; continue
             p.update(file=fname, source=d["source"], credit=p.get("credit") or d["credit"], license=d["license"],
                      license_url=d["license_url"], date=d["date"], license_ok=ok)
-            print(f"{p['id']}: {fname}  [{d['license']}]  {p['credit'][:50]}")
-            time.sleep(0.5)
+            print(f"{p['id']}: {fname}  [{d['license']}]  {p['credit'][:50]}", flush=True)
+            (proj / "photos.json").write_text(json.dumps(spec, indent=1, ensure_ascii=False) + "\n")
+            time.sleep(3)
         elif p.get("url"):
             ext = pathlib.Path(urllib.parse.urlparse(p["url"]).path).suffix.lower() or ".jpg"
             fname = f"{p['id']}{ext}"

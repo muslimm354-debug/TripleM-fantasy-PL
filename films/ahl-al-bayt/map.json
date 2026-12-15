@@ -1,10 +1,79 @@
 {
- "maps": [{
-  "name": "world",
-  "source": "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json",
-  "object": "countries",
-  "projection": {"type": "equirect", "lon0": 10, "lat0": 0},
-  "drop": ["Antarctica"],
-  "places": {"Addis Ababa": [9.03, 38.74], "Bogota": [4.71, -74.07], "Hanoi": [21.03, 105.85]}
- }]
+ "maps": [
+  {
+   "name": "iraq",
+   "source": "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json",
+   "object": "countries",
+   "projection": {
+    "type": "equirect",
+    "lon0": 44,
+    "lat0": 33
+   },
+   "keep": [
+    "Iraq"
+   ],
+   "neighbors": {
+    "source": "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json",
+    "object": "countries",
+    "keep": [
+     "Iran",
+     "Syria",
+     "Saudi Arabia",
+     "Kuwait",
+     "Jordan",
+     "Turkey"
+    ],
+    "dark": [
+     "Iran",
+     "Syria",
+     "Saudi Arabia",
+     "Kuwait",
+     "Jordan",
+     "Turkey"
+    ],
+    "clip": [
+     36,
+     27,
+     52,
+     39.5
+    ]
+   },
+   "frame": [
+    38.5,
+    28.5,
+    49.5,
+    38.0
+   ],
+   "places": {
+    "كربلاء": [
+     32.616,
+     44.024
+    ],
+    "النجف": [
+     31.996,
+     44.314
+    ],
+    "الكوفة": [
+     32.035,
+     44.404
+    ],
+    "بغداد": [
+     33.38,
+     44.338
+    ],
+    "سامراء": [
+     34.199,
+     43.874
+    ],
+    "البصرة": [
+     30.508,
+     47.783
+    ],
+    "الموصل": [
+     36.34,
+     43.13
+    ]
+   }
+  }
+ ]
 }
