@@ -11,3 +11,4 @@ __pycache__/
 audio/trimmed/
 audio/**/*.wav
 audio/sfx_cues.json
+out/burn/
