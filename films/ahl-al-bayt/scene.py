@@ -93,9 +93,9 @@ def build_film(doc):
     film.shot(W(9, "مدينة") + 0.3, -2700, -2200, 0.68, 0.8)
 
     # ============================================================ SHRINES (10-12)
-    film.add(XMarker(*bag, "بغداد", t_in=W(10, "بغداد") - 0.2, side="right", **LBL))
-    kad = film.add(Print("C13", 4300, -2600, 2500, rot=-1.0, t_in=W(10, "الكاظم") - 0.2, pin=False, label="الكاظمية", label_t=W(10, "الكاظمية") - 0.1))
-    film.add(StringLine(bag, (4300 - 1100, -2600 + 750), t_in=W(10, "الكاظم"), dur=0.6, sag=0.03, width=16))
+    film.add(XMarker(*bag, "بغداد", t_in=L(10), side="right", **LBL))
+    kad = film.add(Print("C13", 4300, -2600, 2500, rot=-1.0, t_in=L(10) + 0.2, pin=False, label="الكاظمية", label_t=W(10, "الكاظمية") - 0.1))
+    film.add(StringLine(bag, (4300 - 1100, -2600 + 750), t_in=L(10) + 0.4, dur=0.6, sag=0.03, width=16))
     film.add(XMarker(*sam, "سامراء", t_in=W(11, "سامراء") - 0.2, side="left", **LBL))
     asc = film.add(Print("C14", -1300, -6800, 2100, rot=1.3, t_in=W(11, "سامراء"), pin=False, label="سامراء · ٢٠١٣", label_t=W(11, "العسكري") - 0.2))
     film.add(StringLine(sam, (-1300 + 700, -6800 + 1050), t_in=W(11, "سامراء") + 0.1, dur=0.6, sag=0.03, width=16))
@@ -145,6 +145,14 @@ def build_film(doc):
     film.add(BigText("أهل البيت والعراق", 500, -11200, 900, W(20, "هوية") - 0.3, rgb=CREAM, grunge=False))
     film.shot(L(20) + 1.0, 700, -1000, 0.11, 0.0, radius=22000, strength=0.08)
     film.shot(film.duration, 600, -1500, 0.1, 0.0, radius=24000, strength=0.06)
+
+    # ============================================================ SOUND: a few hand-placed moments, no score
+    cue("boom", title_t, 0.5)
+    for ln in (5, 10, 13, 19):
+        cue("riser", L(ln) - 1.2, 0.35, dur=1.1)
+    for k in range(4):
+        cue("heartbeat", L(15) + 0.2 + k * 0.95, 0.45)
+    film.room_tone = [[0, film.duration]]
 
     film.fade_in, film.fade_out = 0.8, 2.0
     return film
