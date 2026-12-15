@@ -28,6 +28,27 @@ import numpy as np
 import skia
 from PIL import Image, ImageFilter
 
+# ---------------------------------------------------------------- right-to-left text (Arabic)
+# Skia's drawString does no shaping, so Arabic is joined into presentation forms and put in visual
+# order here, before it is measured or drawn. Letter tracking is dropped for it: gaps break the joins.
+_ARABIC = re.compile(r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")
+try:
+    import arabic_reshaper as _reshaper
+    from bidi.algorithm import get_display as _bidi_display
+except ImportError:  # pragma: no cover
+    _reshaper = None
+
+
+def is_rtl(text):
+    return bool(text) and bool(_ARABIC.search(text))
+
+
+def visual(text):
+    """Text in the order and letter forms to draw it, left to right."""
+    if not is_rtl(text) or _reshaper is None:
+        return text
+    return _bidi_display(_reshaper.reshape(text))
+
 # ---------------------------------------------------------------- palette
 TEAL = (112, 178, 182)
 RUST = (186, 86, 52)
@@ -269,7 +290,20 @@ def paint(rgb=(0, 0, 0), a=1.0, stroke=None, blur=None, aa=True):
 
 
 def draw_text(c, res, text, x, y, size, font="serif", rgb=CREAM, a=1.0, track=0.0, align="left", reveal=None):
-    """Draw text with letter tracking (em fraction). reveal=n draws only the first n characters."""
+    """Draw text with letter tracking (em fraction). reveal=n draws only the first n characters.
+    Arabic is shaped and drawn right to left, revealed from its right edge."""
+    if is_rtl(text):
+        f = res.font(font, size)
+        full = visual(text)
+        total = sum(f.getWidths(f.textToGlyphs(full)))
+        x0 = x - total / 2 if align == "center" else x - total if align == "right" else x
+        n = len(text) if reveal is None else int(reveal)
+        if n <= 0:
+            return total
+        part = visual(text[:n]) if n < len(text) else full
+        pw = sum(f.getWidths(f.textToGlyphs(part)))
+        c.drawString(part, x0 + total - pw, y, f, paint(rgb, a))
+        return total
     f = res.font(font, size)
     widths = f.getWidths(f.textToGlyphs(text))
     gap = track * size
@@ -288,6 +322,8 @@ def draw_text(c, res, text, x, y, size, font="serif", rgb=CREAM, a=1.0, track=0.
 
 def text_width(res, text, size, font="serif", track=0.0):
     f = res.font(font, size)
+    if is_rtl(text):
+        return sum(f.getWidths(f.textToGlyphs(visual(text))))
     return sum(f.getWidths(f.textToGlyphs(text))) + track * size * (len(text) - 1)
 
 
@@ -954,16 +990,20 @@ class Card(Item):
         pad = W * 0.08
         if self.accent:
             c.save(); c.clipRRect(rr, skia.ClipOp.kIntersect, True)
-            c.drawRect(skia.Rect.MakeXYWH(-W / 2, -H / 2, W * 0.035, H), paint(self.accent, a))
+            rtl = is_rtl(self.title) or any(is_rtl(ln) for ln in self.lines)
+            bx = W / 2 - W * 0.035 if rtl else -W / 2
+            c.drawRect(skia.Rect.MakeXYWH(bx, -H / 2, W * 0.035, H), paint(self.accent, a))
             c.restore()
+        rtl = is_rtl(self.title) or any(is_rtl(ln) for ln in self.lines)
+        tx, al = (W / 2 - pad, "right") if rtl else (-W / 2 + pad, "left")
         y = -H / 2 + pad + self.ts * 0.85
         if self.title:
-            draw_text(c, res, self.title, -W / 2 + pad, y, self.ts, "label", self.text_rgb, a, 0.0)
+            draw_text(c, res, self.title, tx, y, self.ts, "label", self.text_rgb, a, 0.0, al)
             y += self.ts * 0.55
         for i, ln in enumerate(self.lines):
             la = a * ramp(t, self.t_in + 0.25 + 0.12 * i, 0.3)
             y += self.bs * 1.45
-            draw_text(c, res, ln, -W / 2 + pad, y, self.bs, "labelm", self.text_rgb, la * 0.85, 0.0)
+            draw_text(c, res, ln, tx, y, self.bs, "labelm", self.text_rgb, la * 0.85, 0.0, al)
         c.restore()
 
 
