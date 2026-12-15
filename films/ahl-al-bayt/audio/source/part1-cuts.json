@@ -1,0 +1,5 @@
+{"file": "part1-lines02-15.wav",
+ "note": "Gemini voice Puck. Covers lines 2-15 only; line 1 and lines 16-20 are not in this file. Line starts in seconds, found from pauses and checked with a speech-to-text pass of each piece.",
+ "line_start": {"2": 0.0, "3": 6.23, "4": 14.16, "5": 16.26, "6": 24.0, "7": 31.23, "8": 35.66, "9": 42.13, "10": 47.43,
+                "11": 52.4, "12": 56.12, "13": 60.56, "14": 68.76, "15": 76.56},
+ "end": 82.59}
